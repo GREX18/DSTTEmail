@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digico SD9</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #222;
+        }
+
+
+        img {
+            width: 100%;
+            height: 350px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+      
+        }
+
+
+        p {
+            font-size: 17px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Digico SD9</h1>
+
+        <img
+            src="XMAS1Media/SD9XMAS.png"
+            alt="Digico SD9"
+        >
+
+        <p>
+           A sound desk owned by Collingwood used for big musicals in the CWAC as well as for Collingwood day, most recently used for Oklahoma!. Sometimes hired out for other shows like Be More Chill.
+        </p>
+    </div>
+
+
+
+<script>
+(function () {
+    const svg = document.querySelector("#christmas-lights svg");
+    const group = document.getElementById("bulbs");
+    const ns = "http://www.w3.org/2000/svg";
+
+    const colours = [
+        "#ff2020",
+        "#00ff55",
+        "#0088ff",
+        "#ffff00",
+        "#ff00ff"
+    ];
+
+    const count = Math.ceil(window.innerWidth / 35) + 2;
+
+    for (let i = 0; i < count; i++) {
+        const x = (i / (count - 1)) * 1200;
+
+        // Approximate cable position
+        const y = 20 + 15 * Math.sin(i * 0.9);
+
+        // Hanging socket
+        const socket = document.createElementNS(ns, "line");
+        socket.setAttribute("x1", x);
+        socket.setAttribute("y1", y);
+        socket.setAttribute("x2", x);
+        socket.setAttribute("y2", y + 12);
+        socket.setAttribute("stroke", "#333");
+        socket.setAttribute("stroke-width", "3");
+        group.appendChild(socket);
+
+        // Glow
+        const glow = document.createElementNS(ns, "circle");
+        glow.setAttribute("cx", x);
+        glow.setAttribute("cy", y + 17);
+        glow.setAttribute("r", "11");
+        glow.setAttribute("fill", colours[i % colours.length]);
+        glow.setAttribute("opacity", "0.3");
+        glow.setAttribute("class", "christmas-bulb");
+        glow.style.animationDelay = (i * 0.15) + "s";
+        group.appendChild(glow);
+
+        // Bulb
+        const bulb = document.createElementNS(ns, "circle");
+        bulb.setAttribute("cx", x);
+        bulb.setAttribute("cy", y + 17);
+        bulb.setAttribute("r", "5");
+        bulb.setAttribute("fill", colours[i % colours.length]);
+        bulb.setAttribute("class", "christmas-bulb");
+        bulb.style.animationDelay = (i * 0.15) + "s";
+        group.appendChild(bulb);
+    }
+})();
+</script>
+<!-- End Christmas Lights -->
+</body>
+
+<!-- Snowfall overlay -->
+<script>
+    (function () {
+        function addSnowfall(options = {}) {
+            const {
+                snowflakeCount = 120,
+                minSize = 1,
+                maxSize = 4,
+                speed = 1.5,
+                wind = 0.3,
+                opacity = 0.8
+            } = options;
+    
+            const canvas = document.createElement("canvas");
+            canvas.id = "snowfall-overlay";
+    
+            Object.assign(canvas.style, {
+                position: "fixed",
+                inset: "0",
+                width: "100%",
+                height: "100%",
+                pointerEvents: "none",
+                zIndex: "99999"
+            });
+    
+            document.body.appendChild(canvas);
+    
+            const ctx = canvas.getContext("2d");
+            let width, height;
+            let flakes = [];
+    
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                width = window.innerWidth;
+                height = window.innerHeight;
+    
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+    
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+    
+            function createFlake() {
+                return {
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: minSize + Math.random() * (maxSize - minSize),
+                    speed: 0.5 + Math.random() * speed,
+                    drift: (Math.random() - 0.5) * wind,
+                    opacity: 0.3 + Math.random() * opacity
+                };
+            }
+    
+            function initialise() {
+                flakes = Array.from(
+                    { length: snowflakeCount },
+                    createFlake
+                );
+            }
+    
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+    
+                flakes.forEach(flake => {
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
+                    ctx.fill();
+    
+                    flake.y += flake.speed;
+                    flake.x += flake.drift;
+    
+                    if (flake.y > height) {
+                        flake.y = -flake.r;
+                        flake.x = Math.random() * width;
+                    }
+    
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                });
+    
+                requestAnimationFrame(animate);
+            }
+    
+            resize();
+            initialise();
+            window.addEventListener("resize", resize);
+            animate();
+        }
+    
+        // Start snowfall
+        addSnowfall({
+            snowflakeCount: 150,
+            minSize: 1,
+            maxSize: 4,
+            speed: 1.5,
+            wind: 0.4,
+            opacity: 0.8
+        });
+    })();
+    </script>
+</body>
+</html>
